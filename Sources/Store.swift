@@ -104,7 +104,11 @@ final class Store: ObservableObject {
 
     // MARK: Read
 
+    private var lastModified: Date?
+
     func reload() {
+        lastModified = modificationDate()
+
         guard let content = try? String(contentsOf: inboxURL, encoding: .utf8) else {
             recent = []
             return
@@ -113,15 +117,33 @@ final class Store: ObservableObject {
         let parsed: [Entry] = content
             .split(separator: "\n")
             .compactMap { raw -> Entry? in
-                let line = String(raw)
-                guard line.hasPrefix("- [ ] ") || line.hasPrefix("- [x] ") else { return nil }
-                guard line.hasPrefix("- [ ] ") else { return nil } // hide completed
+                let line = String(raw).trimmingCharacters(in: .whitespaces)
+
+                // "- [ ] open", "- [x] done", "- [X] done" are items; anything else is prose.
+                let open = line.hasPrefix("- [ ] ")
+                let done = line.hasPrefix("- [x] ") || line.hasPrefix("- [X] ")
+                guard open || done else { return nil }
+                guard open else { return nil } // completed items are hidden
+
                 let body = String(line.dropFirst(6))
                 let text = body.range(of: " · ").map { String(body[$0.upperBound...]) } ?? body
                 return Entry(text: text)
             }
 
         recent = Array(parsed.reversed())
+    }
+
+    /// Reparse only when the file actually changed. Safe to poll.
+    func reloadIfChanged() {
+        guard modificationDate() != lastModified else { return }
+        reload()
+    }
+
+    private func modificationDate() -> Date? {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: inboxURL.path) else {
+            return nil
+        }
+        return attrs[.modificationDate] as? Date
     }
 
     // MARK: Git sync

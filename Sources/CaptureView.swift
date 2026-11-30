@@ -4,6 +4,7 @@ import SwiftUI
 struct CaptureView: View {
     @ObservedObject private var store = Store.shared
     @State private var text = ""
+    @State private var refreshTimer: Timer?
     @FocusState private var focused: Bool
 
     var onDismiss: () -> Void
@@ -79,7 +80,22 @@ struct CaptureView: View {
             .padding(.vertical, 9)
         }
         .frame(width: 400)
-        .onAppear { focused = true }
+        .onAppear {
+            store.reload()
+            focused = true
+
+            // The inbox can be edited outside the app (Obsidian, an editor, another
+            // machine). Poll its mtime while the popover is open so ticks and new
+            // items show up without waiting for a git sync.
+            refreshTimer?.invalidate()
+            refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+                store.reloadIfChanged()
+            }
+        }
+        .onDisappear {
+            refreshTimer?.invalidate()
+            refreshTimer = nil
+        }
         .onExitCommand { onDismiss() }
     }
 

@@ -18,6 +18,13 @@ if arguments.contains("--path") {
     exit(0)
 }
 
+if arguments.contains("--list") {
+    let store = Store.shared
+    store.reload()
+    for entry in store.recent { print(entry.text) }
+    exit(0)
+}
+
 // Menu-bar-only app: no Dock icon, no main window.
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)

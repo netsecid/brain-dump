@@ -97,6 +97,7 @@ The binary doubles as a command:
 ```bash
 BIN=/Applications/IdeaBar.app/Contents/MacOS/IdeaBar
 $BIN --add "idea from the terminal"
+$BIN --list          # prints open items, one per line
 $BIN --path          # prints the inbox.md location
 ```
 
