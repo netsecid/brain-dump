@@ -106,6 +106,23 @@ Useful alias:
 alias idea='/Applications/IdeaBar.app/Contents/MacOS/IdeaBar --add'
 ```
 
+## Before you push
+
+Public repos are forever — a secret deleted in a later commit is still in the
+history. Run this first:
+
+```bash
+./scripts/privacy-check.sh
+```
+
+It checks every commit (not just current files) for credential-shaped strings,
+absolute home paths, unexpected authors, dangling objects, and suspicious file
+names. Exit code `0` means clean. Add your own patterns as arguments:
+
+```bash
+./scripts/privacy-check.sh 'acme-corp|internal\.host'
+```
+
 ## Troubleshooting
 
 **Every commit fails with `cannot run gpg`** — `commit.gpgsign` is on but no gpg
@@ -150,6 +167,7 @@ Resources/
   inbox-template/   files for a new sync repo
 scripts/
   init-inbox-repo.sh
+  privacy-check.sh   pre-push scan of history + working tree
 build.sh
 ```
 
