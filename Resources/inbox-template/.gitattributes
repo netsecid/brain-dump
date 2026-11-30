@@ -1,0 +1,2 @@
+# Append-only inbox: union merge means two machines adding lines never conflict.
+inbox.md merge=union
